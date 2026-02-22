@@ -928,6 +928,138 @@ body {
 <p class="teacher-note">Remember: <strong>subject pronouns</strong> come BEFORE the verb (who does it). <strong>Object pronouns</strong> come AFTER the verb or preposition (who receives it). Rows marked ✨ are new additions — check you know them well!</p>
 
 <!-- =========================================== -->
+<!-- EXERCISE S: Subject Pronouns Selection -->
+<!-- =========================================== -->
+<div class="section-header teal" style="margin-top:36px;">
+  <div class="section-header-inner">
+    <span class="section-tag">Part 1 · Subject Pronouns</span>
+    <h2>Exercise S – Select the Subject Pronoun</h2>
+  </div>
+</div>
+<p class="section-aim">For each sentence, click the correct subject pronoun for the highlighted subject.</p>
+
+<div class="ex-card" id="exS">
+  <div class="ex-head teal-h">
+    <span class="badge badge-teal">Exercise S</span>
+    <h4>Subject Pronoun Selection</h4>
+    <span class="ex-level">24 points</span>
+  </div>
+  <div class="ex-instructions">Click the correct subject pronoun for the highlighted subject. There are 3 sentences for each pronoun. Sentences appear in random order.</div>
+  <div class="ex-body">
+    <ul class="q-list" id="exS-list"></ul>
+  </div>
+  <div class="ex-footer">
+    <button class="btn-check teal-btn" onclick="checkExS()">✓ Check Answers</button>
+    <button class="btn-solution" onclick="toggleAllSolutions('exS')">👁 Show / Hide Solutions</button>
+    <span class="ex-score-badge" id="exS-badge"></span>
+  </div>
+</div>
+
+<script>
+// EXERCISE S: Subject Pronoun Selection
+const exSPronouns = ["I", "you", "he", "she", "it", "we", "you (plural)", "they"];
+const exSData = [
+  // I
+  {subject: "I", sentence: "___ am going to the park.", correct: "I"},
+  {subject: "I", sentence: "___ love pizza.", correct: "I"},
+  {subject: "I", sentence: "___ have a new bike.", correct: "I"},
+  // you (singular)
+  {subject: "You", sentence: "___ are my best friend.", correct: "you"},
+  {subject: "You", sentence: "___ play football every Saturday.", correct: "you"},
+  {subject: "You", sentence: "___ have a nice smile.", correct: "you"},
+  // he
+  {subject: "Marko", sentence: "<u>Marko</u> is tall. ___ likes basketball.", correct: "he"},
+  {subject: "The boy", sentence: "<u>The boy</u> ran away. ___ was scared.", correct: "he"},
+  {subject: "My brother", sentence: "<u>My brother</u> is funny. ___ tells jokes.", correct: "he"},
+  // she
+  {subject: "Laura", sentence: "<u>Laura</u> is reading. ___ loves books.", correct: "she"},
+  {subject: "The girl", sentence: "<u>The girl</u> won the race. ___ is fast.", correct: "she"},
+  {subject: "My sister", sentence: "<u>My sister</u> is kind. ___ helps everyone.", correct: "she"},
+  // it
+  {subject: "The rat", sentence: "<u>The rat</u> ran away. ___ was scared.", correct: "it"},
+  {subject: "The pen", sentence: "<u>The pen</u> is blue. ___ writes well.", correct: "it"},
+  {subject: "The dog", sentence: "<u>The dog</u> is sleeping. ___ is tired.", correct: "it"},
+  // we
+  {subject: "My friends and I", sentence: "<u>My friends and I</u> are going to the cinema. ___ are excited.", correct: "we"},
+  {subject: "We", sentence: "___ are studying English.", correct: "we"},
+  {subject: "My family and I", sentence: "<u>My family and I</u> live in Milan. ___ love the city.", correct: "we"},
+  // they
+  {subject: "The students", sentence: "<u>The students</u> finished the test. ___ were happy.", correct: "they"},
+  {subject: "Adam and Eve", sentence: "<u>Adam and Eve</u> are in the garden. ___ are talking.", correct: "they"},
+  {subject: "The cats", sentence: "<u>The cats</u> are playing. ___ are cute.", correct: "they"},
+  // you (plural)
+  {subject: "You (plural)", sentence: "___ are welcome here.", correct: "you"},
+  {subject: "You (plural)", sentence: "___ have finished the exercise.", correct: "you"},
+  {subject: "You (plural)", sentence: "___ are ready for the trip.", correct: "you"}
+];
+
+function shuffle(array) {
+  let arr = array.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function renderExS() {
+  const pronounOptions = ["I", "you", "he", "she", "it", "we", "they", "you (plural)"];
+  const shuffled = shuffle(exSData);
+  const ul = document.getElementById('exS-list');
+  ul.innerHTML = '';
+  shuffled.forEach((item, idx) => {
+    const li = document.createElement('li');
+    li.className = 'q-item';
+    li.dataset.correct = item.correct;
+    li.dataset.idx = idx;
+    let sentenceHtml = item.sentence;
+    // evidenzia il soggetto
+    if (sentenceHtml.indexOf('<u>') === -1 && item.subject !== "I" && item.subject !== "You" && item.subject !== "We" && item.subject !== "They" && item.subject !== "You (plural)") {
+      sentenceHtml = sentenceHtml.replace(item.subject, '<u>' + item.subject + '</u>');
+    }
+    li.innerHTML = `<span class="q-text"><span class="q-num">${idx+1}.</span> ${sentenceHtml}</span>
+      <div class="options">${pronounOptions.map(p => `<button class="opt-btn" data-val="${p.toLowerCase()}">${p}</button>`).join('')}</div>
+      <div class="solution-block"><strong>Answer</strong><span>${item.correct}</span></div>`;
+    ul.appendChild(li);
+  });
+  setupExSOptions();
+}
+
+function setupExSOptions() {
+  const items = document.querySelectorAll('#exS-list .q-item');
+  items.forEach(item => {
+    item.querySelectorAll('.opt-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        item.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+        this.classList.add('selected');
+      });
+    });
+  });
+}
+
+function checkExS() {
+  let score = 0;
+  const items = document.querySelectorAll('#exS-list .q-item');
+  items.forEach(item => {
+    const correct = item.dataset.correct.toLowerCase();
+    const sel = item.querySelector('.opt-btn.selected');
+    const val = sel ? sel.dataset.val : '';
+    item.querySelectorAll('.opt-btn').forEach(b => {
+      b.disabled = true;
+      if (b.dataset.val === correct) b.classList.add('reveal-correct');
+    });
+    if (sel) { sel.classList.remove('reveal-correct'); sel.classList.add(val === correct ? 'correct':'wrong'); }
+    if (val === correct) score++;
+  });
+  showBadge('exS-badge', score, exSData.length);
+  document.querySelector('#exS .btn-check').disabled = true;
+}
+
+// Render on page load
+document.addEventListener('DOMContentLoaded', renderExS);
+</script>
+
+<!-- =========================================== -->
 <!-- EXERCISE A -->
 <!-- =========================================== -->
 <div class="section-header rust" style="margin-top:44px;">
@@ -1214,7 +1346,7 @@ body {
 <div class="section-header blue">
   <div class="section-header-inner">
     <span class="section-tag">Part 2 · New Language — Relative Clauses</span>
-    <h2>Exercise D – Fill in: who / which / that / whose</h2>
+    <h2>Exercise D – Fill in: who / which / whom / whose</h2>
   </div>
 </div>
 
@@ -1233,31 +1365,31 @@ body {
           <button class="opt-btn" data-val="who">who</button>
           <button class="opt-btn" data-val="which">which</button>
           <button class="opt-btn" data-val="whose">whose</button>
-          <button class="opt-btn" data-val="that">that</button>
+          <button class="opt-btn" data-val="whom">whom</button>
         </div>
         <div class="solution-block"><strong>Answer</strong><span>who</span> — person doing the action (subject)</div>
       </li>
 
-      <li class="q-item" data-correct="which|that" data-type="mcq">
+      <li class="q-item" data-correct="which" data-type="mcq">
         <span class="q-text"><span class="q-num">2.</span> This is the book _____ won the prize last year.</span>
         <div class="options">
           <button class="opt-btn" data-val="who">who</button>
           <button class="opt-btn" data-val="which">which</button>
           <button class="opt-btn" data-val="whose">whose</button>
-          <button class="opt-btn" data-val="that">that</button>
+          <button class="opt-btn" data-val="whom">whom</button>
         </div>
-        <div class="solution-block"><strong>Answer</strong><span>which</span> or <span>that</span> — it's a thing (book)</div>
+        <div class="solution-block"><strong>Answer</strong><span>which</span> — it's a thing (book)</div>
       </li>
 
-      <li class="q-item" data-correct="whose" data-type="mcq">
-        <span class="q-text"><span class="q-num">3.</span> Do you know the girl _____ phone is ringing?</span>
+      <li class="q-item" data-correct="whom" data-type="mcq">
+        <span class="q-text"><span class="q-num">3.</span> The woman _____ I met yesterday is a famous artist.</span>
         <div class="options">
           <button class="opt-btn" data-val="who">who</button>
           <button class="opt-btn" data-val="which">which</button>
           <button class="opt-btn" data-val="whose">whose</button>
-          <button class="opt-btn" data-val="that">that</button>
+          <button class="opt-btn" data-val="whom">whom</button>
         </div>
-        <div class="solution-block"><strong>Answer</strong><span>whose</span> — the phone BELONGS to the girl (possession)</div>
+        <div class="solution-block"><strong>Answer</strong><span>whom</span> — object of the verb (I met whom)</div>
       </li>
 
       <li class="q-item" data-correct="who" data-type="mcq">
@@ -1266,20 +1398,20 @@ body {
           <button class="opt-btn" data-val="who">who</button>
           <button class="opt-btn" data-val="which">which</button>
           <button class="opt-btn" data-val="whose">whose</button>
-          <button class="opt-btn" data-val="that">that</button>
+          <button class="opt-btn" data-val="whom">whom</button>
         </div>
         <div class="solution-block"><strong>Answer</strong><span>who</span> — person (the student)</div>
       </li>
 
-      <li class="q-item" data-correct="which|that" data-type="mcq">
-        <span class="q-text"><span class="q-num">5.</span> I love films _____ have a surprising ending.</span>
+      <li class="q-item" data-correct="whom" data-type="mcq">
+        <span class="q-text"><span class="q-num">5.</span> The people _____ you invited to the party are my friends.</span>
         <div class="options">
           <button class="opt-btn" data-val="who">who</button>
           <button class="opt-btn" data-val="which">which</button>
           <button class="opt-btn" data-val="whose">whose</button>
-          <button class="opt-btn" data-val="that">that</button>
+          <button class="opt-btn" data-val="whom">whom</button>
         </div>
-        <div class="solution-block"><strong>Answer</strong><span>which</span> or <span>that</span> — things (films)</div>
+        <div class="solution-block"><strong>Answer</strong><span>whom</span> — object of the verb (you invited whom)</div>
       </li>
 
       <li class="q-item" data-correct="whose" data-type="mcq">
@@ -1288,31 +1420,62 @@ body {
           <button class="opt-btn" data-val="who">who</button>
           <button class="opt-btn" data-val="which">which</button>
           <button class="opt-btn" data-val="whose">whose</button>
-          <button class="opt-btn" data-val="that">that</button>
+          <button class="opt-btn" data-val="whom">whom</button>
         </div>
         <div class="solution-block"><strong>Answer</strong><span>whose</span> — the sister BELONGS to the boy</div>
       </li>
 
-      <li class="q-item" data-correct="which|that" data-type="mcq">
+      <li class="q-item" data-correct="which" data-type="mcq">
         <span class="q-text"><span class="q-num">7.</span> Is this the dog _____ bit you?</span>
         <div class="options">
           <button class="opt-btn" data-val="who">who</button>
           <button class="opt-btn" data-val="which">which</button>
           <button class="opt-btn" data-val="whose">whose</button>
-          <button class="opt-btn" data-val="that">that</button>
+          <button class="opt-btn" data-val="whom">whom</button>
         </div>
-        <div class="solution-block"><strong>Answer</strong><span>that</span> or <span>which</span> — animals use which/that (not who)</div>
+        <div class="solution-block"><strong>Answer</strong><span>which</span> — animals use which (not who)</div>
       </li>
 
-      <li class="q-item" data-correct="who|that" data-type="mcq">
+      <li class="q-item" data-correct="who" data-type="mcq">
         <span class="q-text"><span class="q-num">8.</span> The students _____ passed the exam got a certificate.</span>
         <div class="options">
           <button class="opt-btn" data-val="who">who</button>
           <button class="opt-btn" data-val="which">which</button>
           <button class="opt-btn" data-val="whose">whose</button>
-          <button class="opt-btn" data-val="that">that</button>
+          <button class="opt-btn" data-val="whom">whom</button>
         </div>
-        <div class="solution-block"><strong>Answer</strong><span>who</span> or <span>that</span> — people (students)</div>
+        <div class="solution-block"><strong>Answer</strong><span>who</span> — people (students)</div>
+      </li>
+
+      <li class="q-item" data-correct="whose" data-type="mcq">
+        <span class="q-text"><span class="q-num">9.</span> Do you know the girl _____ phone is ringing?</span>
+        <div class="options">
+          <button class="opt-btn" data-val="who">who</button>
+          <button class="opt-btn" data-val="which">which</button>
+          <button class="opt-btn" data-val="whose">whose</button>
+          <button class="opt-btn" data-val="whom">whom</button>
+        </div>
+        <div class="solution-block"><strong>Answer</strong><span>whose</span> — the phone BELONGS to the girl (possession)</div>
+      </li>
+      <li class="q-item" data-correct="which" data-type="mcq">
+        <span class="q-text"><span class="q-num">10.</span> I love films _____ have a surprising ending.</span>
+        <div class="options">
+          <button class="opt-btn" data-val="who">who</button>
+          <button class="opt-btn" data-val="which">which</button>
+          <button class="opt-btn" data-val="whose">whose</button>
+          <button class="opt-btn" data-val="whom">whom</button>
+        </div>
+        <div class="solution-block"><strong>Answer</strong><span>which</span> — things (films)</div>
+      </li>
+      <li class="q-item" data-correct="whom" data-type="mcq">
+        <span class="q-text"><span class="q-num">11.</span> The teacher _____ the students respect is very kind.</span>
+        <div class="options">
+          <button class="opt-btn" data-val="who">who</button>
+          <button class="opt-btn" data-val="which">which</button>
+          <button class="opt-btn" data-val="whose">whose</button>
+          <button class="opt-btn" data-val="whom">whom</button>
+        </div>
+        <div class="solution-block"><strong>Answer</strong><span>whom</span> — object of the verb (students respect whom)</div>
       </li>
 
     </ul>
