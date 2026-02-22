@@ -699,6 +699,186 @@ body {
         <td><span class="val">you</span></td>
         <td><span class="val">your</span></td>
         <td><span class="val">yours</span></td>
+
+      <!-- =========================================== -->
+      <!-- EXERCISE 1: Random Pronoun Sentence Writing -->
+      <!-- =========================================== -->
+      <div class="section-header teal" style="margin-top:36px;">
+        <div class="section-header-inner">
+          <span class="section-tag">Part 1 · Warm Up</span>
+          <h2>Exercise 1 – Write a Sentence</h2>
+        </div>
+      </div>
+      <p class="section-aim">Click the selector to get a random pronoun. You have <strong>30 seconds</strong> to write a sentence using it!</p>
+
+      <div class="ex-card" id="ex1">
+        <div class="ex-head teal-h">
+          <span class="badge badge-teal">Exercise 1</span>
+          <h4>Random Pronoun Challenge</h4>
+          <span class="ex-level">4 rounds</span>
+        </div>
+        <div class="ex-instructions">Click "Start" to begin. Each round, a random pronoun will appear. Write a sentence using it before the timer runs out!</div>
+        <div class="ex-body">
+          <div style="display:flex; flex-direction:column; gap:18px; max-width:420px;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <label for="pronoun-type" style="font-size:13px; color:var(--muted);">Choose:</label>
+              <select id="pronoun-type" style="font-size:14px; padding:4px 10px;">
+                <option value="subject">Subject Pronoun</option>
+                <option value="object">Object Pronoun</option>
+                <option value="poss-adj">Possessive Adjective</option>
+                <option value="poss-pron">Possessive Pronoun</option>
+              </select>
+              <button class="btn-check teal-btn" id="ex1-start-btn" onclick="startEx1()">🎲 Start</button>
+            </div>
+            <div style="margin-top:8px;">
+              <span style="font-size:15px; color:var(--teal); font-weight:600;">Pronoun:</span>
+              <span id="ex1-pronoun" style="font-size:18px; color:var(--blue); font-weight:700; margin-left:10px;">—</span>
+            </div>
+            <div style="margin-top:8px;">
+              <span style="font-size:15px; color:var(--gold); font-weight:600;">Timer:</span>
+              <span id="ex1-timer" style="font-size:18px; color:var(--rust); font-weight:700; margin-left:10px;">30</span> <span style="font-size:13px; color:var(--muted);">seconds</span>
+            </div>
+            <div style="margin-top:8px;">
+              <button class="btn-check" id="ex1-wrong-btn" onclick="wrongEx1()" style="background:#c0392b; color:#fff; font-size:12px; padding:6px 9px; margin-left:6px; border:none; border-radius:2px;">✗</button>
+              <button class="btn-check teal-btn" id="ex1-next-btn" onclick="nextEx1()" disabled>Next Pronoun →</button>
+              
+            </div>
+            <div id="ex1-feedback" style="font-size:14px; color:var(--green); margin-top:10px;"></div>
+            <div id="ex1-example" style="font-size:14px; color:var(--blue); margin-top:10px; display:none;"></div>
+            <div id="ex1-results" style="margin-top:18px;"></div>
+            <div id="ex1-score" style="font-size:15px; color:var(--teal); margin-top:10px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+            // Tasto X: segna errore e passa al prossimo
+            function wrongEx1() {
+              clearInterval(ex1Timer);
+              document.getElementById('ex1-feedback').textContent = '❌ Risposta segnata come errata.';
+              showEx1Example();
+              ex1Results.push({pronoun: ex1CurrentPronoun, correct: false});
+              renderEx1Results();
+              ex1Round++;
+              if (ex1Round > ex1TotalRounds) {
+                document.getElementById('ex1-feedback').textContent = '✅ Esercizio completato! Punteggio: ' + ex1Score + ' / ' + ex1TotalRounds;
+                document.getElementById('ex1-next-btn').disabled = true;
+                document.getElementById('ex1-wrong-btn').disabled = true;
+                document.getElementById('ex1-pronoun').textContent = '—';
+                document.getElementById('ex1-timer').textContent = '0';
+                document.getElementById('ex1-score').textContent = 'Punteggio: ' + ex1Score + ' / ' + ex1TotalRounds;
+                return;
+              }
+              pickEx1Pronoun();
+              startEx1Timer();
+            }
+      // EXERCISE 1: Random Pronoun Sentence Speaking
+      const ex1Pronouns = {
+        subject: ["I", "you", "he", "she", "it", "we", "they"],
+        object: ["me", "you", "him", "her", "it", "us", "them"],
+        "poss-adj": ["my", "your", "his", "her", "its", "our", "their"],
+        "poss-pron": ["mine", "yours", "his", "hers", "ours", "theirs"]
+      };
+      const ex1Examples = {
+        I: "I am happy.", you: "You are my friend.", he: "He plays football.", she: "She is reading.", it: "It is raining.", we: "We like pizza.", they: "They are students.",
+        me: "Give me the book.", him: "I saw him yesterday.", her: "I called her.", us: "The teacher helped us.", them: "I invited them.",
+        my: "My dog is cute.", your: "Your answer is correct.", his: "His bike is new.", her: "Her dress is beautiful.", its: "Its tail is long.", our: "Our school is big.", their: "Their house is nice.",
+        mine: "This pen is mine.", yours: "The bag is yours.", hers: "That book is hers.", ours: "The victory is ours.", his: "The car is his.", theirs: "The shoes are theirs."
+      };
+      let ex1Round = 0;
+      let ex1Timer = null;
+      let ex1TimeLeft = 30;
+      let ex1TotalRounds = 4;
+      let ex1Score = 0;
+      let ex1Results = [];
+      let ex1CurrentPronoun = '';
+
+      function startEx1() {
+        ex1Round = 1;
+        ex1Score = 0;
+        ex1Results = [];
+        document.getElementById('ex1-feedback').textContent = '';
+        document.getElementById('ex1-next-btn').disabled = true;
+        document.getElementById('ex1-example').style.display = 'none';
+        document.getElementById('ex1-results').innerHTML = '';
+        document.getElementById('ex1-score').textContent = '';
+        pickEx1Pronoun();
+        startEx1Timer();
+      }
+
+      function pickEx1Pronoun() {
+        const type = document.getElementById('pronoun-type').value;
+        const arr = ex1Pronouns[type];
+        let pronoun = arr[Math.floor(Math.random() * arr.length)];
+        ex1CurrentPronoun = pronoun;
+        document.getElementById('ex1-pronoun').textContent = pronoun;
+        document.getElementById('ex1-example').style.display = 'none';
+      }
+
+      function startEx1Timer() {
+        ex1TimeLeft = 30;
+        document.getElementById('ex1-timer').textContent = ex1TimeLeft;
+        clearInterval(ex1Timer);
+        document.getElementById('ex1-next-btn').disabled = false;
+        ex1Timer = setInterval(() => {
+          ex1TimeLeft--;
+          document.getElementById('ex1-timer').textContent = ex1TimeLeft;
+          if (ex1TimeLeft <= 0) {
+            clearInterval(ex1Timer);
+            document.getElementById('ex1-feedback').textContent = '⏱ Tempo scaduto! Ecco una frase corretta:';
+            showEx1Example();
+            ex1Results.push({pronoun: ex1CurrentPronoun, correct: false});
+            renderEx1Results();
+          }
+        }, 1000);
+      }
+
+      function showEx1Example() {
+        const ex = ex1Examples[ex1CurrentPronoun] || '';
+        document.getElementById('ex1-example').textContent = ex;
+        document.getElementById('ex1-example').style.display = 'block';
+      }
+
+      function nextEx1() {
+        // Se il timer è ancora attivo, risposta giusta; se è scaduto, errore
+        let timedOut = ex1TimeLeft <= 0;
+        clearInterval(ex1Timer);
+        document.getElementById('ex1-feedback').textContent = '';
+        document.getElementById('ex1-example').style.display = 'none';
+        if (timedOut) {
+          // Già segnato errore e mostrato esempio, non aggiungere doppio errore
+        } else {
+          ex1Results.push({pronoun: ex1CurrentPronoun, correct: true});
+          ex1Score++;
+          renderEx1Results();
+        }
+        ex1Round++;
+        if (ex1Round > ex1TotalRounds) {
+          document.getElementById('ex1-feedback').textContent = '✅ Esercizio completato! Punteggio: ' + ex1Score + ' / ' + ex1TotalRounds;
+          document.getElementById('ex1-next-btn').disabled = true;
+          document.getElementById('ex1-pronoun').textContent = '—';
+          document.getElementById('ex1-timer').textContent = '0';
+          document.getElementById('ex1-score').textContent = 'Punteggio: ' + ex1Score + ' / ' + ex1TotalRounds;
+          return;
+        }
+        pickEx1Pronoun();
+        startEx1Timer();
+      }
+
+      function renderEx1Results() {
+        const resDiv = document.getElementById('ex1-results');
+        resDiv.innerHTML = '';
+        ex1Results.forEach(r => {
+          const span = document.createElement('span');
+          span.textContent = r.pronoun;
+          span.style.fontWeight = 'bold';
+          span.style.fontSize = '16px';
+          span.style.marginRight = '10px';
+          span.style.color = r.correct ? '#2e7d52' : '#c0392b';
+          resDiv.appendChild(span);
+        });
+      }
+      </script>
       </tr>
       <tr class="third-row">
         <td>Marko (3rd masc.)</td>
